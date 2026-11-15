@@ -1,5 +1,7 @@
 import io
+import getpass
 import unittest
+import warnings
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
@@ -56,6 +58,25 @@ class MainTests(unittest.TestCase):
         mock_getpass.assert_called_once_with("Введите пароль: ")
         self.assertNotIn("Secret1!", output.getvalue())
         self.assertIn("Оценка: Сильный (5/5)", output.getvalue())
+
+    def test_main_aborts_before_unsafe_getpass_fallback(self):
+        fallback_read_started = False
+
+        def unsafe_getpass(_prompt):
+            nonlocal fallback_read_started
+            warnings.warn("Ввод может отображаться.", getpass.GetPassWarning)
+            fallback_read_started = True
+            return "VisibleSecret1!"
+
+        output = io.StringIO()
+
+        with patch("main.getpass.getpass", side_effect=unsafe_getpass):
+            with redirect_stdout(output):
+                main()
+
+        self.assertFalse(fallback_read_started)
+        self.assertNotIn("Оценка:", output.getvalue())
+        self.assertIn("Не удалось безопасно скрыть ввод пароля.", output.getvalue())
 
 
 if __name__ == "__main__":

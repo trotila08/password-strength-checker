@@ -1,4 +1,5 @@
 import getpass
+import warnings
 
 from password_checker import PasswordAssessment, analyze_password
 
@@ -19,7 +20,18 @@ def format_assessment(assessment: PasswordAssessment) -> str:
 
 
 def main() -> None:
-    assessment = analyze_password(getpass.getpass("Введите пароль: "))
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            password = getpass.getpass("Введите пароль: ")
+    except getpass.GetPassWarning:
+        print(
+            "Не удалось безопасно скрыть ввод пароля. "
+            "Запустите программу в обычном терминале."
+        )
+        return
+
+    assessment = analyze_password(password)
     print(format_assessment(assessment))
 
 
