@@ -1,0 +1,14 @@
+# Codex workspace folders
+outputs/
+work/
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Test and IDE files
+.pytest_cache/
+.idea/
+.vscode/
